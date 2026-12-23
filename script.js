@@ -510,28 +510,72 @@ function initBirthdayCandles(surprise, pauseMusicForActivity) {
   };
 }
 
-function initBirthdayMusic() {
+async function showLoadingScreen() {
+  const root = document.documentElement;
+  if (root.dataset.intro !== 'loading') return;
+
+  const loader = document.querySelector('.intro-loader');
+  const cover = document.querySelector('.hero .pinned-photo img');
+  const music = document.querySelector('#birthday-music');
+  const events = new AbortController();
+  const listenOnce = { once: true, signal: events.signal };
+  const audioReady = new Promise((resolve) => {
+    if (music.error || music.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+      resolve();
+      return;
+    }
+    music.addEventListener('canplay', resolve, listenOnce);
+    music.addEventListener('error', resolve, listenOnce);
+  });
+
+  let deadline;
+  await Promise.race([
+    Promise.allSettled([cover.decode(), audioReady, new Promise((resolve) => setTimeout(resolve, 650))]),
+    new Promise((resolve) => { deadline = setTimeout(resolve, 2800); }),
+  ]);
+  clearTimeout(deadline);
+  events.abort();
+
+  if (root.dataset.intro !== 'loading') return;
+  root.dataset.intro = 'leaving';
+  await Promise.allSettled(loader.getAnimations().map((animation) => animation.finished));
+  delete root.dataset.intro;
+}
+
+function initBirthdayMusic(introReady) {
   const music = document.querySelector('#birthday-music');
   const toggle = document.querySelector('.music-toggle');
   const firstInteraction = new AbortController();
   let resumeAfterVideo;
+  let suspendedForActivity = false;
+  let introFinished = false;
+
+  function isReadyToPlay() {
+    return music.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
+  }
 
   function updateToggle() {
     const playing = !music.paused;
+    const loading = !isReadyToPlay() && music.networkState === HTMLMediaElement.NETWORK_LOADING;
     const label = playing ? 'Pausar música' : 'Reproducir música';
     toggle.toggleAttribute('data-playing', playing);
+    toggle.toggleAttribute('data-loading', loading);
     toggle.setAttribute('aria-label', label);
-    toggle.title = label;
+    toggle.title = loading ? `Cargando música · ${label}` : label;
   }
 
   function playMusic() {
-    music.play().catch(updateToggle);
+    if (introFinished && !suspendedForActivity && !music.error) music.play().catch(updateToggle);
   }
 
   function pauseMusicForActivity() {
-    if (music.paused) return () => {};
-    music.pause();
-    return playMusic;
+    const wasPlaying = !music.paused;
+    suspendedForActivity = true;
+    if (wasPlaying) music.pause();
+    return () => {
+      suspendedForActivity = false;
+      if (wasPlaying || (!firstInteraction.signal.aborted && isReadyToPlay())) playMusic();
+    };
   }
 
   function playAfterInteraction(event) {
@@ -552,8 +596,12 @@ function initBirthdayMusic() {
     firstInteraction.abort();
     updateToggle();
   });
-  music.addEventListener('pause', updateToggle);
+  for (const event of ['loadstart', 'canplay', 'waiting', 'suspend', 'pause']) {
+    music.addEventListener(event, updateToggle);
+  }
   music.addEventListener('error', () => {
+    firstInteraction.abort();
+    toggle.removeAttribute('data-loading');
     toggle.disabled = true;
     toggle.setAttribute('aria-label', 'Música no disponible');
     toggle.title = 'Música no disponible';
@@ -566,8 +614,7 @@ function initBirthdayMusic() {
   });
 
   viewer.addEventListener('play', (event) => {
-    if (!(event.target instanceof HTMLVideoElement) || music.paused) return;
-    resumeAfterVideo = pauseMusicForActivity();
+    if (event.target instanceof HTMLVideoElement) resumeAfterVideo ??= pauseMusicForActivity();
   }, true);
 
   viewer.addEventListener('close', () => {
@@ -575,7 +622,13 @@ function initBirthdayMusic() {
     resumeAfterVideo = undefined;
   });
 
-  playMusic();
+  introReady.then(() => {
+    introFinished = true;
+    if (isReadyToPlay()) playMusic();
+    else if (!firstInteraction.signal.aborted) {
+      music.addEventListener('canplay', playMusic, { once: true, signal: firstInteraction.signal });
+    }
+  });
   return pauseMusicForActivity;
 }
 
@@ -681,6 +734,8 @@ function initParallax() {
   });
 }
 
+const introReady = showLoadingScreen();
+
 const featuredPhotoSources = new Set(
   Array.from(document.querySelectorAll('img[data-featured-photo]'), (image) => image.getAttribute('src')),
 );
@@ -697,4 +752,4 @@ for (const section of document.querySelectorAll('[data-parallax-scene]')) {
 
 addFloatingHearts();
 initParallax();
-initBirthdaySurprise(initBirthdayMusic());
+initBirthdaySurprise(initBirthdayMusic(introReady));

@@ -8,12 +8,22 @@
   <title>Qué suerte tenerte | Feliz cumpleaños, amor</title>
   <link rel="icon" href="media/corazon.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.dataset.intro = 'loading';
+    setTimeout(() => {
+      if (document.documentElement.dataset.intro === 'loading') delete document.documentElement.dataset.intro;
+    }, 5000);
+  </script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#inicio">Saltar al contenido</a>
   <div class="floating-hearts" aria-hidden="true"></div>
-  <audio id="birthday-music" src="MILO%20J%20-%20M%20(mp3cut.net).mp3" autoplay loop preload="auto"></audio>
+  <div class="intro-loader" role="status">
+    <div class="intro-heart" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <p>Cargando…</p>
+  </div>
+  <audio id="birthday-music" src="MILO%20J%20-%20M%20(mp3cut.net).mp3" loop preload="auto"></audio>
 
   <header class="site-header">
     <div class="shell header-inner">
