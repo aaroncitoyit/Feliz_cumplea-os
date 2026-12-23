@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf3ed">
+  <meta name="description" content="Un regalo de cumpleaños lleno de fotos, videos y recuerdos juntos.">
+  <title>Qué suerte tenerte | Feliz cumpleaños, amor</title>
+  <link rel="icon" href="media/corazon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#inicio">Saltar al contenido</a>
+  <div class="floating-hearts" aria-hidden="true"></div>
+  <audio id="birthday-music" src="MILO%20J%20-%20M%20(mp3cut.net).mp3" autoplay loop preload="auto"></audio>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        Para ti, amor
+      </a>
+      <div class="header-actions">
+        <nav aria-label="Navegación principal">
+          <a href="#recuerdos">Fotos</a>
+          <a href="#videos">Videos</a>
+          <a href="#carta">Carta</a>
+        </nav>
+        <button class="music-toggle" type="button" aria-label="Reproducir música" title="Reproducir música" hidden>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero pinned-region" id="inicio" aria-labelledby="hero-title">
+      <div class="pinned-photo" aria-hidden="true">
+        <div class="pinned-photo-track">
+          <div class="pinned-photo-surface">
+            <img src="media/previews/IMG_20261115_202551_759.webp" width="1440" height="810" fetchpriority="high" alt="">
+          </div>
+        </div>
+      </div>
+      <div class="shell hero-inner">
+        <div class="hero-copy" data-depth="38">
+          <p class="eyebrow"><span aria-hidden="true">♥</span> Feliz cumpleaños, amor</p>
+          <h1 id="hero-title">Qué suerte<br><em>tenerte.</em></h1>
+          <p class="hero-description">De todas las cosas bonitas que me han pasado, tú eres mi favorita. Hice este rinconcito para celebrar tu vida y lo bonito que es compartirla contigo.</p>
+          <a class="primary-button" href="#recuerdos">Ver nuestros recuerdos <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="album section" id="recuerdos" aria-labelledby="album-title" data-parallax-scene>
+      <div class="shell editorial-spread">
+        <div class="editorial-backdrop pinned-region" aria-hidden="true">
+          <div class="pinned-photo">
+            <div class="pinned-photo-track">
+              <div class="pinned-photo-surface">
+                <img src="media/previews/IMG_20261202_181458168.webp" width="840" height="1492" loading="lazy" alt="">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="editorial-photos" id="editorial-photos">
+          <div class="editorial-slot" data-editorial-slot="upper" data-depth="-126"></div>
+          <div class="editorial-slot" data-editorial-slot="left" data-depth="92"></div>
+          <div class="editorial-slot" data-editorial-slot="lower" data-depth="-78"></div>
+        </div>
+      </div>
+      <div class="shell">
+        <header class="section-heading album-heading" data-depth="42" data-reveal>
+          <p class="eyebrow">Nuestro álbum</p>
+          <h2 id="album-title">Lo nuestro, <em>en fotos.</em></h2>
+          <p class="media-count" id="photo-count"></p>
+        </header>
+        <noscript><p>Activa JavaScript para abrir el álbum de fotos y los videos.</p></noscript>
+        <div class="media-grid photo-grid" id="photos"></div>
+      </div>
+    </section>
+
+    <section class="films" id="videos" aria-labelledby="films-title" data-parallax-scene>
+      <div class="films-cover pinned-region">
+        <div class="pinned-photo" aria-hidden="true">
+          <div class="pinned-photo-track">
+            <div class="pinned-photo-surface">
+              <img src="media/previews/IMG_20261129_193752_225.webp" width="1440" height="810" loading="lazy" alt="">
+            </div>
+          </div>
+        </div>
+        <header class="shell section-heading" data-depth="42" data-reveal>
+          <div>
+            <p class="eyebrow">Recuerdos para volver a vivir</p>
+            <h2 id="films-title">Tú y yo, <em>en movimiento.</em></h2>
+          </div>
+          <p class="media-count" id="video-count"></p>
+        </header>
+      </div>
+      <div class="shell films-gallery">
+        <div class="media-grid video-grid" id="films"></div>
+      </div>
+    </section>
+
+    <section class="letter section" id="carta" aria-labelledby="letter-title" data-parallax-scene>
+      <div class="shell letter-inner">
+        <article class="letter-paper" data-depth="42">
+          <span class="letter-heart" aria-hidden="true">♥</span>
+          <h2 id="letter-title">Una carta <em>para ti.</em></h2>
+          <div class="letter-copy">
+            <p>Amor,</p>
+            <p>Mientras veía nuestras fotos, me di cuenta de cuánto me gustan esos detalles que casi se nos olvidan. Cómo nos damos la mano al caminar, cómo cualquier cosa nos hace reír y cómo terminamos sacándonos otra foto, aunque ya tengamos mil.</p>
+            <p>Hoy quiero que sepas cuánto me alegra que existas y qué bonito es poder estar a tu lado. Ojalá este año te regale muchos días de esos que dan ganas de guardar. Yo quiero estar ahí para vivirlos contigo.</p>
+            <p class="letter-signature">Feliz cumpleaños, mi amor.</p>
+            <p class="letter-closing">Con todo mi amor <span aria-hidden="true">♡</span></p>
+          </div>
+        </article>
+        <figure class="polaroid letter-photo" data-depth="-105">
+          <span class="photo-tape" aria-hidden="true"></span>
+          <img src="media/previews/IMG_20261202_181458168.webp" width="840" height="1492" loading="lazy" decoding="async" alt="Las siluetas de los dos besándose sobre una pared iluminada en tonos dorados">
+          <figcaption>Que se repita <span aria-hidden="true">♡</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-parallax-scene>
+    <button class="birthday-gift" type="button" aria-haspopup="dialog" aria-controls="birthday-surprise" hidden>
+      <img src="present-150291_1280.png" width="1251" height="1280" fetchpriority="low" decoding="async" alt="">
+      <span>Abre tu regalo</span>
+    </button>
+    <div class="shell footer-inner">
+      <p><span aria-hidden="true">♥</span> Hecho con amor para ti</p>
+      <a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <template id="parallax-scene">
+    <div class="parallax-scene" aria-hidden="true">
+      <span class="scene-orbit" data-depth="-136"></span>
+      <span class="scene-heart" data-depth="128">♡</span>
+      <span class="scene-star" data-depth="-94">✧</span>
+    </div>
+  </template>
+
+  <template id="media-card">
+    <button class="media-card" type="button">
+      <span class="media-frame" aria-hidden="true">
+        <img class="media-preview" alt="" loading="lazy" decoding="async">
+        <span class="media-icon"></span>
+      </span>
+      <span class="media-caption">
+        <span class="media-name"></span>
+        <span class="media-duration" hidden></span>
+      </span>
+    </button>
+  </template>
+
+  <dialog class="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-header">
+      <p id="viewer-title">Nuestros recuerdos</p>
+      <button class="viewer-button viewer-close" type="button" aria-label="Cerrar" autofocus>×</button>
+    </div>
+    <div class="viewer-media"></div>
+    <div class="viewer-nav">
+      <button class="viewer-button viewer-prev" type="button" aria-label="Recuerdo anterior">←</button>
+      <span class="viewer-count" aria-live="polite"></span>
+      <button class="viewer-button viewer-next" type="button" aria-label="Siguiente recuerdo">→</button>
+    </div>
+  </dialog>
+
+  <dialog class="birthday-dialog" id="birthday-surprise" aria-labelledby="birthday-wish">
+    <button class="birthday-close" type="button" aria-label="Cerrar sorpresa" autofocus>×</button>
+    <div class="birthday-cake">
+      <span class="birthday-sparkle sparkle-left" aria-hidden="true">✧</span>
+      <span class="birthday-sparkle sparkle-right" aria-hidden="true">♡</span>
+      <img src="media/torta-xxiv.webp" width="800" height="732" decoding="async" alt="Torta de cumpleaños con velas encendidas">
+      <div class="candle-smoke" aria-hidden="true">
+        <span style="--wick-x: 31.1%; --smoke-drift: -13px"></span>
+        <span style="--wick-x: 40.2%; --smoke-drift: 9px; --smoke-delay: .07s"></span>
+        <span style="--wick-x: 49.9%; --smoke-drift: -7px; --smoke-delay: .02s"></span>
+        <span style="--wick-x: 59.1%; --smoke-drift: 11px; --smoke-delay: .09s"></span>
+        <span style="--wick-x: 67.5%; --smoke-drift: 16px; --smoke-delay: .04s"></span>
+      </div>
+      <span class="birthday-number" role="img" aria-label="24 años">XXIV</span>
+    </div>
+    <h2 class="birthday-wish" id="birthday-wish">Pida tu deseo <em>y sopla mi amor</em></h2>
+    <div class="birthday-interaction">
+      <div class="birthday-actions">
+        <button class="birthday-microphone" type="button" aria-describedby="birthday-status">Activar micrófono</button>
+        <button class="birthday-tap" type="button">Apagar con un toque</button>
+      </div>
+      <p class="birthday-status" id="birthday-status" role="status" tabindex="-1"></p>
+    </div>
+  </dialog>
+</body>
+</html>
