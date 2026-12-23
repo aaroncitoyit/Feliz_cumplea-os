@@ -1,5 +1,12 @@
 const photos = [
   {
+    file: 'IMG_20261115_202551_759.webp',
+    name: 'Mi lugar favorito',
+    alt: 'Un beso en la mejilla en una selfie de los dos',
+    wide: true,
+    usePreview: true,
+  },
+  {
     file: 'IMG_20261129_193752_225.webp',
     name: 'Sonrisas en blanco y negro',
     alt: 'Los dos posando juntos y sonriendo en una foto en blanco y negro',
@@ -12,19 +19,6 @@ const photos = [
     alt: 'Una foto de los dos abrazados frente al espejo',
     position: '50% 34%',
     editorial: 'left',
-  },
-  {
-    file: 'IMG_20261115_203345_291.webp',
-    name: 'Caras y besos',
-    alt: 'Un beso en la mejilla con un filtro que exagera la expresión de la cara',
-    position: '50% 54%',
-  },
-  {
-    file: 'IMG_20261129_193731_097.webp',
-    name: 'Otra pose juntos',
-    alt: 'Selfie en blanco y negro de los dos, con ella haciendo un gesto junto a la cara',
-    wide: true,
-    usePreview: true,
   },
   {
     file: 'IMG_20261201_002533942.jpg',
@@ -52,27 +46,10 @@ const photos = [
     position: '50% 68%',
   },
   {
-    file: 'IMG_20261108_183702_254.webp',
-    name: 'Una foto más',
-    alt: 'Dos imágenes con poca luz en una captura de pantalla',
-    position: '50% 62%',
-  },
-  {
     file: 'file_00000000f6bc820e841c9bfd29ad624e.png',
     name: 'Un abrazo tranquilo',
     alt: 'Una cabeza recostada sobre el regazo de la otra persona',
     position: '50% 69%',
-  },
-  {
-    file: 'IMG_20261121_225735_310.webp',
-    name: 'Detrás de la foto',
-    alt: 'Un celular inclinado que muestra una selfie de los dos, sobre una mesa naranja',
-    position: '50% 67%',
-  },
-  {
-    file: 'IMG_20261121_225758_058.webp',
-    name: 'Guardando el momento',
-    alt: 'Una mano sostiene un celular con una imagen de los dos en la pantalla',
   },
   {
     file: 'IMG_20261121_225819_618.webp',
@@ -132,13 +109,6 @@ const photos = [
     file: 'file_00000000ab90820eac69d2cffcc3276a.png',
     name: 'Un espejito navideño',
     alt: 'Los dos en un espejo decorado con guirnaldas y lazos',
-  },
-  {
-    file: 'IMG_20261115_202551_759.webp',
-    name: 'Mi lugar favorito',
-    alt: 'Un beso en la mejilla en una selfie de los dos',
-    wide: true,
-    usePreview: true,
   },
 ];
 
@@ -238,13 +208,17 @@ function mountGallery(gridId, countId, items, label) {
 
 function mountEditorialPhotos() {
   const container = document.querySelector('#editorial-photos');
+  const editorialPhotos = [];
 
   for (const slot of container.querySelectorAll('[data-editorial-slot]')) {
-    const index = photos.findIndex((photo) => photo.editorial === slot.dataset.editorialSlot);
-    if (index !== -1) slot.append(createMediaCard(photos[index], index));
+    const photo = photos.find((item) => item.editorial === slot.dataset.editorialSlot);
+    if (!photo) continue;
+
+    slot.append(createMediaCard(photo, editorialPhotos.length));
+    editorialPhotos.push(photo);
   }
 
-  bindMediaViewer(container, photos);
+  bindMediaViewer(container, editorialPhotos);
 }
 
 function clearViewerMedia() {
@@ -358,14 +332,21 @@ function measureBreathNoise(analyser, spectrum, firstBin, lastBin) {
   analyser.getFloatFrequencyData(spectrum);
   let totalDecibels = 0;
   let totalPower = 0;
+  let previousPower = 0;
+  let strongestPair = 0;
 
   for (let bin = firstBin; bin < lastBin; bin++) {
     const decibels = Math.max(-100, spectrum[bin]);
+    const power = 10 ** (decibels / 10);
     totalDecibels += decibels;
-    totalPower += 10 ** (decibels / 10);
+    totalPower += power;
+    strongestPair = Math.max(strongestPair, previousPower + power);
+    previousPower = power;
   }
 
-  // Breath spreads its energy across frequencies instead of forming a clear tone.
+  // Reject a strong tone even if background noise fills the rest of the spectrum.
+  if (strongestPair > totalPower * .56) return 0;
+
   const binCount = lastBin - firstBin;
   const geometricMean = 10 ** (totalDecibels / (10 * binCount));
   return geometricMean / (totalPower / binCount);
@@ -374,43 +355,50 @@ function measureBreathNoise(analyser, spectrum, firstBin, lastBin) {
 function listenForBlow(capture, onReady, onBlow) {
   const { context, stream } = capture;
   const analyser = context.createAnalyser();
-  analyser.fftSize = 1024;
+  analyser.fftSize = 2048;
   analyser.smoothingTimeConstant = 0;
   context.createMediaStreamSource(stream).connect(analyser);
 
   const samples = new Float32Array(analyser.fftSize);
   const spectrum = new Float32Array(analyser.frequencyBinCount);
   const hertzPerBin = context.sampleRate / analyser.fftSize;
-  const firstBin = Math.ceil(175 / hertzPerBin);
-  const lastBin = Math.min(spectrum.length, Math.ceil(3700 / hertzPerBin));
-  const calibratedAt = performance.now() + 400;
-  let ambientLevel = 0;
-  let blowStartedAt = null;
+  const firstBin = Math.ceil(95 / hertzPerBin);
+  const lastBin = Math.min(spectrum.length, Math.ceil(1500 / hertzPerBin));
+  const startedAt = performance.now();
+  const calibratedAt = startedAt + 300;
+  const minimumPower = .0055 ** 2;
+  const noiseMargin = .0038 ** 2;
+  const requiredBlowTime = 80;
+  let previousSampleAt = startedAt;
+  let ambientPower = 0;
+  let blowTime = 0;
   let ready = false;
 
   function sample(now) {
+    const elapsed = Math.min(32, now - previousSampleAt);
+    previousSampleAt = now;
     analyser.getFloatTimeDomainData(samples);
-    const power = samples.reduce((sum, value) => sum + value * value, 0);
-    const level = Math.sqrt(power / samples.length);
-    const threshold = Math.max(.021, ambientLevel * 2.6);
+    const power = samples.reduce((sum, value) => sum + value * value, 0) / samples.length;
+    const threshold = Math.max(minimumPower, ambientPower * 1.26 + noiseMargin);
 
     if (now < calibratedAt) {
-      ambientLevel = ambientLevel * .85 + level * .15;
+      ambientPower = ambientPower * .85 + power * .15;
     } else {
       if (!ready) {
         ready = true;
         onReady();
       }
 
-      if (level >= threshold && measureBreathNoise(analyser, spectrum, firstBin, lastBin) >= .065) {
-        blowStartedAt ??= now;
-        if (now - blowStartedAt >= 120) {
+      if (power >= threshold && measureBreathNoise(analyser, spectrum, firstBin, lastBin) >= .05) {
+        blowTime += elapsed;
+        if (blowTime >= requiredBlowTime) {
           onBlow();
           return;
         }
       } else {
-        blowStartedAt = null;
-        if (level < threshold) ambientLevel = ambientLevel * .98 + level * .02;
+        // A brief dip should not discard a breath that is already in progress.
+        blowTime = Math.max(0, blowTime - elapsed);
+        if (power < threshold) ambientPower = ambientPower * .98 + power * .02;
       }
     }
 
@@ -693,7 +681,12 @@ function initParallax() {
   });
 }
 
-mountGallery('photos', 'photo-count', photos, 'fotos');
+const featuredPhotoSources = new Set(
+  Array.from(document.querySelectorAll('img[data-featured-photo]'), (image) => image.getAttribute('src')),
+);
+const galleryPhotos = photos.filter((photo) => !photo.editorial && !featuredPhotoSources.has(previewFor(photo.file)));
+
+mountGallery('photos', 'photo-count', galleryPhotos, 'fotos');
 mountGallery('films', 'video-count', videos, 'videos');
 mountEditorialPhotos();
 
